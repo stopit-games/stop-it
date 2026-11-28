@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link rel="canonical" href="https://stopit-game.com/untangle/">
+  <meta name="description" content="Move stars to untangle the lines in 30 free constellation puzzles. Play UNTANGLE! in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="UNTANGLE! · PLAY ROOM">
+  <meta property="og:description" content="Move the stars to untangle the lines. 30 constellation puzzles.">
+  <meta property="og:url" content="https://stopit-game.com/untangle/">
+  <meta property="og:image" content="https://stopit-game.com/untangle/card.webp">
+  <meta property="og:image:alt" content="A glowing constellation with intersecting lines and a telescope">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#071429">
+  <title>UNTANGLE! · PLAY ROOM</title>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="engine.js"></script>
+  <script defer src="stages.js?v=4"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="app.js?v=4"></script>
+</head>
+<body>
+  <main id="game">
+    <header>
+      <a class="icon" href="/games/" id="home" aria-label="PLAY ROOM" title="PLAY ROOM">⌂</a>
+      <div class="title">
+        <h1>UNTANGLE!</h1>
+        <div id="stage-label"></div>
+      </div>
+      <button type="button" class="icon" id="settings-open" aria-label="Settings" title="Settings">⚙</button>
+    </header>
+    <div class="status-bar">
+      <span><span id="cross-label"></span> <strong id="cross-count"></strong></span>
+      <button id="show-clear" type="button" hidden></button>
+    </div>
+    <div id="board" role="group" aria-label="Constellation puzzle">
+      <canvas id="lines" aria-hidden="true"></canvas>
+      <div id="field">
+        <div id="target" aria-hidden="true" hidden></div>
+        <div id="stars"></div>
+      </div>
+    </div>
+    <footer>
+      <p id="message" role="status"></p>
+      <div class="actions">
+        <button type="button" id="undo"></button>
+        <button type="button" id="hint"></button>
+      </div>
+    </footer>
+  </main>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="dialog-head">
+      <h2 id="settings-title"></h2>
+      <button type="button" class="icon" id="settings-close" aria-label="Close">×</button>
+    </div>
+    <label for="stage" id="stage-select-label"></label>
+    <select id="stage"></select>
+    <button type="button" id="reset"></button>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" id="lang-en" lang="en">English</button>
+      <button type="button" id="lang-ja" lang="ja">日本語</button>
+    </div>
+    <label class="check"><span id="bgm-toggle-label"></span><input id="bgm-toggle" type="checkbox"></label>
+    <label for="music-volume" id="music-label"></label>
+    <input type="range" min="0" max="100" id="music-volume">
+    <label class="check"><span id="sfx-toggle-label"></span><input id="sfx-toggle" type="checkbox"></label>
+    <label for="sfx-volume" id="sfx-label"></label>
+    <input type="range" min="0" max="100" id="sfx-volume">
+    <p class="credit">Music: Space · PaulYudin · <a href="https://pixabay.com/music/beats-space-152377/" target="_blank" rel="noopener">Pixabay</a></p>
+    <p id="music-note" role="status"></p>
+  </dialog>
+  <dialog id="clear" aria-labelledby="clear-heading">
+    <h2 id="clear-heading" tabindex="-1">STAGE CLEAR!</h2>
+    <p id="clear-detail"></p>
+    <button id="next" type="button"></button>
+    <button id="review" type="button"></button>
+  </dialog>
+  <audio id="music" src="assets/space-loop.mp3" preload="none" loop></audio>
+</body>
+</html>
