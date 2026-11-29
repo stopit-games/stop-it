@@ -193,12 +193,34 @@ function begin(e,id,input,x,y,identifier){
  drag={id,input,identifier,fromBoard,x,y,a:p.a,dx:p.x===null?w*cell/2:x-r.left-p.x*cell,dy:p.y===null?h*cell/2:y-r.top-p.y*cell,started:false};
  if(input==='pointer')e.currentTarget.setPointerCapture(identifier);
 }
+function lockDragScroll(d){
+ const root=document.documentElement;
+ d.scrollOrigin=[window.scrollX,window.scrollY];
+ root.style.setProperty('--drag-top',-d.scrollOrigin[1]+'px');
+ root.style.setProperty('--drag-left',-d.scrollOrigin[0]+'px');
+ root.style.setProperty('--drag-width',document.body.getBoundingClientRect().width+'px');
+ root.classList.add('drag-scroll-lock');
+}
+function releaseDrag(){
+ const d=drag;
+ drag=null;
+ d.ghost?.remove();
+ if(d.scrollOrigin){
+  const root=document.documentElement;
+  root.classList.remove('drag-scroll-lock');
+  for(const property of ['--drag-top','--drag-left','--drag-width'])root.style.removeProperty(property);
+  window.scrollTo(...d.scrollOrigin);
+ }
+ syncVisibleHeight();
+ return d;
+}
 function move(e,x,y){
  const d=drag;if(!d)return;
  e.preventDefault();if(!d.started&&Math.hypot(x-d.x,y-d.y)<5)return;
  if(!d.started){
   d.started=true;sound('lift');
-  d.ghost=drawPiece(d.id,d.a,cell);d.ghost.classList.add('ghost');document.body.append(d.ghost);
+  if(d.input==='touch')lockDragScroll(d);
+  d.ghost=drawPiece(d.id,d.a,cell);d.ghost.classList.add('ghost');$('drag-layer').append(d.ghost);
  }
  const r=grid.getBoundingClientRect(),offset=d.input==='touch'?Math.min(23,cell*.4):0;
  d.ghost.style.left=x-d.dx+'px';d.ghost.style.top=y-d.dy-offset+'px';
@@ -210,9 +232,10 @@ function move(e,x,y){
 }
 function finish(e,x,y){
  if(!drag)return;
- move(e,x,y);const d=drag;drag=null;d.ghost?.remove();selected=d.id;
+ move(e,x,y);
  const bounds=tray.getBoundingClientRect();
  const inTray=x>=bounds.left&&x<bounds.right&&y>=bounds.top&&y<bounds.bottom;
+ const d=releaseDrag();selected=d.id;
  if(d.started&&inTray){draft=null;sound('drop');commit(d.id,{x:null,y:null,a:d.a})}
  else if(d.started&&d.ok){draft=null;sound('drop');commit(d.id,d.drop)}
  else if(d.started){sound('bad');draft={id:d.id,...d.drop};render()}
@@ -224,7 +247,7 @@ function activateTool(id,fromBoard){
  if(fromBoard)rotateSelected();
  else render();
 }
-function cancel(){if(drag){drag.ghost?.remove();drag=null;render()}}
+function cancel(){if(drag){releaseDrag();render()}}
 for(const area of [tray,grid]){
  area.addEventListener('touchstart',e=>{if(drag){e.preventDefault();return}const t=e.changedTouches[0];begin(e,e.target.closest('[data-id]')?.dataset.id,'touch',t.clientX,t.clientY,t.identifier)},{passive:false});
  area.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0)return;begin(e,e.target.closest('[data-id]')?.dataset.id,'pointer',e.clientX,e.clientY,e.pointerId)});
@@ -282,6 +305,7 @@ $('next').onclick=()=>{
  setTimeout(()=>{grid.classList.remove('slide');moving=false},350);
 };
 function syncVisibleHeight(){
+ if(drag?.scrollOrigin)return;
  const viewport=window.visualViewport;
  // Pinch zoom should magnify the game without shrinking its layout.
  if(viewport && viewport.scale>1.01)return;
