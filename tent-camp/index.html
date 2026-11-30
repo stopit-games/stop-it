@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="Pitch tents beside the trees in 18 free logic puzzles."><link rel="canonical" href="https://stopit-game.com/tent-camp/"><title>TENT CAMP! · PLAY ROOM</title><link rel="stylesheet" href="style.css?v=2"></head>
+<body><main>
+<header><a class="home" href="/games/" aria-label="PLAY ROOM">⌂</a><h1>TENT CAMP!</h1><button id="settings" aria-label="設定">⚙</button></header>
+<div class="stage"><span id="stage"></span><button id="rules"></button></div>
+<div id="message" role="status"></div>
+<section id="field"><div id="board"></div></section>
+<div id="controls"><button id="tent"></button><button id="grass"></button><button id="undo"></button><button id="hint"></button></div>
+<div id="complete" hidden><strong>CAMP COMPLETE!</strong><span id="completeText"></span><button id="next"></button></div>
+</main>
+<dialog id="guide"><h2 id="guideTitle"></h2><ol id="tips"></ol><button id="guideClose"></button></dialog>
+<dialog id="prefs"><h2 id="prefsTitle"></h2><label><span id="chooseLabel"></span> <select id="choose"></select></label><div class="settings"><button id="language"></button><button id="effects"></button><label><span id="volumeLabel"></span><input id="volume" type="range" min="0" max="100" step="5"></label><span id="bgm"></span><button id="musicSwitch" data-source="camp-music.dat?v=1" hidden></button><label id="musicControl" hidden><span id="musicLabel"></span><input id="musicVolume" type="range" min="0" max="100" step="5"></label><p id="musicCredit" hidden></p><p id="musicTerms" hidden></p><button id="reset"></button><button id="close"></button></div><nav id="info"><a href="https://stopit-game.com/about.html"></a><a href="https://stopit-game.com/privacy.html"></a><a href="https://stopit-game.com/contact.html"></a></nav></dialog>
+<script src="engine.js?v=3"></script><script src="music.js?v=3"></script><script src="app.js?v=6"></script></body></html>
