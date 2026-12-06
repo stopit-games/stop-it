@@ -12,6 +12,7 @@ const t=(en,jp)=>ja?jp:en;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let gardenIndex=0;
 let state=newRain(gardenIndex), last=0, pressed, shown=-1, playing=false, catchPulse;
+let finger=null, resizePending=false;
 function labels(){
  document.documentElement.lang=t('en','ja');
  $('settings').setAttribute('aria-label',t('Settings','設定'));$('meter').setAttribute('aria-label',t('Water level','水位'));
@@ -69,13 +70,44 @@ function position(event){
  const area=field.getBoundingClientRect();
  move((event.clientX-area.left)*gardenWidth/area.width);
 }
+function finishTouch(){
+ if(!finger)return;
+ finger=null;
+ document.documentElement.classList.remove('dragging');
+ if(resizePending){resizePending=false;fit()}
+}
+field.addEventListener('touchstart',e=>{
+ if(e.target.closest('#intro')||state.caught>=state.garden.goal)return;
+ if(e.cancelable)e.preventDefault();
+ if(finger)return;
+ const touch=e.changedTouches[0];
+ if(!touch)return;
+ finger={id:touch.identifier,area:field.getBoundingClientRect()};
+ document.documentElement.classList.add('dragging');
+ start();effects.unlock();
+ move((touch.clientX-finger.area.left)*gardenWidth/finger.area.width);
+},{passive:false});
+document.addEventListener('touchmove',e=>{
+ if(!finger)return;
+ const touch=Array.from(e.touches).find(t=>t.identifier===finger.id);
+ if(!touch)return;
+ if(e.cancelable)e.preventDefault();
+ move((touch.clientX-finger.area.left)*gardenWidth/finger.area.width);
+},{passive:false});
+document.addEventListener('touchend',e=>{
+ if(!finger||!Array.from(e.changedTouches).some(t=>t.identifier===finger.id))return;
+ effects.unlock();finishTouch();
+});
+document.addEventListener('touchcancel',e=>{
+ if(finger&&Array.from(e.changedTouches).some(t=>t.identifier===finger.id))finishTouch();
+});
 field.addEventListener('pointerdown',e=>{
- if(e.target.closest('#intro')||pressed!==undefined||!e.isPrimary||e.button!==0)return;
- start();
- effects.unlock();pressed=e.pointerId;field.setPointerCapture(e.pointerId);position(e);
+ if(e.pointerType==='touch'||e.target.closest('#intro')||pressed!==undefined||!e.isPrimary||e.button!==0)return;
+ start();effects.unlock();pressed=e.pointerId;
+ field.setPointerCapture(e.pointerId);position(e);
 });
 field.addEventListener('pointermove',e=>{if(e.pointerId===pressed)position(e)});
-field.addEventListener('pointerup',()=>effects.unlock());
+field.addEventListener('pointerup',e=>{if(e.pointerId===pressed)effects.unlock()});
 for(const event of ['pointerup','pointercancel','lostpointercapture']){
  field.addEventListener(event,e=>{if(e.pointerId===pressed)pressed=undefined});
 }
@@ -90,17 +122,18 @@ document.addEventListener('keydown',e=>{
  keys.add(e.key);
 });
 document.addEventListener('keyup',e=>keys.delete(e.key));
-window.addEventListener('blur',()=>{keys.clear();pressed=undefined});
+window.addEventListener('blur',()=>{keys.clear();pressed=undefined;finishTouch()});
+window.addEventListener('pagehide',finishTouch);
 function openGarden(index,startImmediately=false){
  gardenIndex=index;state=newRain(gardenIndex);shown=-1;playing=false;
- pressed=undefined;keys.clear();catchPulse?.cancel();fit();move(180);
+ pressed=undefined;finishTouch();keys.clear();catchPulse?.cancel();fit();move(180);
  $('intro').hidden=false;labels();renderFinish();
  if(startImmediately)start();
  pad.focus({preventScroll:true});
 }
 $('again').onclick=()=>openGarden(gardenIndex===gardens.length-1?0:gardenIndex,true);
 $('next').onclick=()=>{if(gardenIndex+1<gardens.length)openGarden(gardenIndex+1)};
-$('settings').onclick=()=>{keys.clear();$('prefs').showModal()};
+$('settings').onclick=()=>{keys.clear();finishTouch();$('prefs').showModal()};
 $('close').onclick=()=>$('prefs').close();
 $('sound').onclick=()=>{
  audible=!audible;effects.toggle(audible);
@@ -109,6 +142,7 @@ $('sound').onclick=()=>{
 };
 $('language').onclick=()=>{ja=!ja;try{localStorage.setItem(langKey,t('en','ja'))}catch{}labels()};
 function fit(){
+ if(finger){resizePending=true;return}
  document.documentElement.style.setProperty('--visible',Math.floor(Math.min(innerHeight,window.visualViewport?.height??innerHeight))+'px');art.resize(state.garden);
 }
 window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);
