@@ -10,17 +10,27 @@ try{ja=localStorage.getItem(langKey)==='ja';audible=localStorage.getItem(soundKe
 effects.toggle(audible);
 const t=(en,jp)=>ja?jp:en;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let state=newRain(), last=0, pressed, shown=-1, playing=false, catchPulse;
+let gardenIndex=0;
+let state=newRain(gardenIndex), last=0, pressed, shown=-1, playing=false, catchPulse;
 function labels(){
  document.documentElement.lang=t('en','ja');
  $('settings').setAttribute('aria-label',t('Settings','設定'));$('meter').setAttribute('aria-label',t('Water level','水位'));
  pad.setAttribute('aria-label',t('Glass vessel position','ガラス容器の位置'));
- $('introTitle').textContent=t('Catch the rain. Grow a flower.','雨粒を集めて、花を咲かせよう。');
+ $('gardenNumber').textContent=(gardenIndex+1)+' / '+gardens.length;
+ $('introTitle').textContent=[
+  t('Catch the rain. Grow a flower.','雨粒を集めて、花を咲かせよう。'),
+  t('Follow the drops as they drift.','風に流れる雨粒を追いかけよう。'),
+  t('Follow the changing rhythm of the rain.','雨粒が落ちるリズムの変化を追おう。')
+ ][gardenIndex];
+ $('finishText').textContent=gardenIndex===gardens.length-1?
+  t('All three gardens are in bloom.','3つの庭に花が咲きました。'):
+  t('A flower is in bloom.','この庭に花が咲きました。');
+ $('next').textContent=t('Next garden','次の庭へ');
+ $('again').textContent=gardenIndex===gardens.length-1?t('From the first garden','最初の庭から'):t('Play this garden again','この庭をもう一度');
  $('start').textContent=t('Start','はじめる');
  $('hint').textContent=t('Slide below the glass · Use ← → on PC','ガラスの下を左右にドラッグ · PCは左右キー');
- $('finishText').textContent=t('The rain has passed. Your flower is in bloom.','雨が上がり、花が咲きました。');
  $('sound').textContent=t('Sound ','効果音 ')+(audible?'ON':'OFF');$('sound').setAttribute('aria-pressed',String(audible));
- $('again').textContent=t('Play again','もう一度');$('prefsTitle').textContent=t('Settings','設定');
+ $('prefsTitle').textContent=t('Settings','設定');
  $('language').textContent=t('日本語','English');$('close').textContent=t('Close','閉じる');
  $('about').textContent=t('About','サイト案内');$('privacy').textContent=t('Privacy','プライバシー');$('contact').textContent=t('Contact','お問い合わせ');
  shown=-1;renderHud();
@@ -28,13 +38,14 @@ function labels(){
 function renderHud(){
  if(shown===state.caught)return;
  shown=state.caught;
- $('stage').textContent=t(['Sprout','Leaves','Bud','Bloom'][growth(shown)],['芽','葉','つぼみ','開花'][growth(shown)]);
- $('meter').max=waterGoal;$('meter').value=shown;$('amount').textContent=Math.round(shown*100/waterGoal)+'%';
+ $('stage').textContent=t(['Sprout','Leaves','Bud','Bloom'][growth(state)],['芽','葉','つぼみ','開花'][growth(state)]);
+ $('meter').max=state.garden.goal;$('meter').value=shown;$('amount').textContent=Math.round(shown*100/state.garden.goal)+'%';
 }
 function renderFinish(){
- const reveal=state.caught===waterGoal&&(reducedMotion.matches||endingFrame(state.sun,endingMode).ready);
+ const reveal=state.caught===state.garden.goal&&(reducedMotion.matches||endingFrame(state.sun,endingMode).ready);
  if(reveal&&$('finish').hidden)effects.play('bloom');
- $('finish').hidden=!reveal;$('again').hidden=!reveal;
+ $('finish').hidden=!reveal;$('endControls').hidden=!reveal;
+ $('next').hidden=gardenIndex===gardens.length-1;
 }
 function start(){
  if(playing)return;
@@ -80,7 +91,15 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>keys.delete(e.key));
 window.addEventListener('blur',()=>{keys.clear();pressed=undefined});
-$('again').onclick=()=>{state=newRain();shown=-1;catchPulse?.cancel();move(180);renderHud();renderFinish();pad.focus({preventScroll:true})};
+function openGarden(index,startImmediately=false){
+ gardenIndex=index;state=newRain(gardenIndex);shown=-1;playing=false;
+ pressed=undefined;keys.clear();catchPulse?.cancel();fit();move(180);
+ $('intro').hidden=false;labels();renderFinish();
+ if(startImmediately)start();
+ pad.focus({preventScroll:true});
+}
+$('again').onclick=()=>openGarden(gardenIndex===gardens.length-1?0:gardenIndex,true);
+$('next').onclick=()=>{if(gardenIndex+1<gardens.length)openGarden(gardenIndex+1)};
 $('settings').onclick=()=>{keys.clear();$('prefs').showModal()};
 $('close').onclick=()=>$('prefs').close();
 $('sound').onclick=()=>{
@@ -90,7 +109,7 @@ $('sound').onclick=()=>{
 };
 $('language').onclick=()=>{ja=!ja;try{localStorage.setItem(langKey,t('en','ja'))}catch{}labels()};
 function fit(){
- document.documentElement.style.setProperty('--visible',Math.floor(Math.min(innerHeight,window.visualViewport?.height??innerHeight))+'px');art.resize();
+ document.documentElement.style.setProperty('--visible',Math.floor(Math.min(innerHeight,window.visualViewport?.height??innerHeight))+'px');art.resize(state.garden);
 }
 window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);
 function frame(now){

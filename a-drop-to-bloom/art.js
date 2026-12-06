@@ -14,14 +14,14 @@ function gardenArt(canvas){
   if(vein){c.strokeStyle=vein;c.lineWidth=.7;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(len*.49,-wide*.2,len*.91,0);c.stroke()}
   c.restore();
  }
- function resize(){
+ function resize(garden){
   const box=canvas.getBoundingClientRect(), ratio=Math.min(devicePixelRatio||1,2);
   if(!box.width||!box.height)return;
   canvas.width=Math.round(box.width*ratio);canvas.height=Math.round(box.height*ratio);h=box.height*360/box.width;
   background.width=canvas.width;background.height=canvas.height;
   b.setTransform(background.width/360,0,0,background.height/h,0,0);
   const sky=b.createLinearGradient(0,0,0,h);
-  sky.addColorStop(0,'#274d45');sky.addColorStop(.48,'#3e7060');sky.addColorStop(1,'#0c2c24');
+  sky.addColorStop(0,garden.sky[0]);sky.addColorStop(.48,garden.sky[1]);sky.addColorStop(1,garden.sky[2]);
   b.fillStyle=sky;b.fillRect(0,0,360,h);
   const mist=b.createRadialGradient(183,h*.42,5,183,h*.43,165);
   mist.addColorStop(0,'#b7db9d60');mist.addColorStop(1,'#8db6a400');
@@ -42,7 +42,7 @@ function gardenArt(canvas){
  function draw(s,time,ending){
   const reduced=motion.matches, frameStep=Math.min(.05,Math.max(0,(time-drawnAt)/1000));
   drawnAt=time;
-  const stage=growth(s.caught), targetRise=[.31,.61,.81,1][stage];
+  const stage=growth(s), targetRise=[.31,.61,.81,1][stage];
   if(drawnState!==s||reduced){
    drawnState=s;visibleWater=s.caught;visibleRise=targetRise;
   }else{
@@ -71,7 +71,7 @@ function gardenArt(canvas){
    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+15);ctx.stroke();
   }
   const rim=h*fallLine, depth=Math.min(h*.15,79), bottom=rim+depth;
-  const water=bottom-5-(depth-12)*visibleWater/waterGoal;
+  const water=bottom-5-(depth-12)*visibleWater/s.garden.goal;
   ctx.save();ctx.translate(s.x,0);
   oval(ctx,0,bottom+4,46,7,'#04171075');
   const profile=new Path2D();
@@ -98,9 +98,9 @@ function gardenArt(canvas){
    }
    const bloom=.27+.73*(1-Math.pow(1-ending.opening,3));
    ctx.save();ctx.translate(0,top-1);ctx.scale(bloom,bloom);
-   for(let a=0;a<7;a++){
-    ctx.save();ctx.rotate(a*Math.PI*2/7);
-    const petal=ctx.createLinearGradient(1,0,26,0);petal.addColorStop(0,'#df958e');petal.addColorStop(1,ending.petalLight>.4?'#fff4c9':'#ffe8c5');
+   for(let a=0;a<s.garden.petalCount;a++){
+    ctx.save();ctx.rotate(a*Math.PI*2/s.garden.petalCount);
+    const petal=ctx.createLinearGradient(1,0,26,0);petal.addColorStop(0,s.garden.petals[0]);petal.addColorStop(1,s.garden.petals[ending.petalLight>.4?2:1]);
     leaf(ctx,2,0,28,13,0,petal,'#ffddaf');ctx.restore();
    }
    oval(ctx,0,0,8,8,'#edb966');oval(ctx,-2,-2,3,2,'#fff1a2');ctx.restore();

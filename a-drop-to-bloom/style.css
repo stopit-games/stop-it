@@ -4,7 +4,7 @@ main{width:min(100%,432px);margin:auto;text-align:center;padding:8px 0 9px}heade
 h1{font-family:Georgia,serif;font-size:clamp(15px,4.8vw,25px);font-weight:600;margin:0;letter-spacing:.085em}
 button,header a{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;min-height:36px;padding:5px 10px;cursor:pointer}
 header a{text-decoration:none;font-size:20px;padding:3px 4px}button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #bee9b9;outline-offset:2px}
-.progress{display:grid;grid-template-columns:minmax(48px,auto) 1fr auto;align-items:center;gap:9px;font-size:.83rem;color:var(--dim);margin:0 2px 7px}.progress span{white-space:nowrap}progress{width:100%;height:6px;accent-color:#acd394;border:0;border-radius:6px;background:#486057}progress::-webkit-progress-bar{background:#486057;border-radius:6px}progress::-webkit-progress-value{background:#acd394;border-radius:6px}
+.progress{display:grid;grid-template-columns:auto minmax(40px,auto) 1fr auto;align-items:center;gap:9px;font-size:.83rem;color:var(--dim);margin:0 2px 7px}.progress span{white-space:nowrap}progress{width:100%;height:6px;accent-color:#acd394;border:0;border-radius:6px;background:#486057}progress::-webkit-progress-bar{background:#486057;border-radius:6px}progress::-webkit-progress-value{background:#acd394;border-radius:6px}
 #field{height:clamp(184px,calc(var(--visible,100svh) - 153px),650px);position:relative;overflow:hidden;border-radius:19px;border:1px solid #71978991;background:#234d3c;box-shadow:0 10px 28px #0008;touch-action:none;overscroll-behavior:contain;user-select:none}
 canvas{display:block;width:100%;height:calc(100% - 45px);pointer-events:none}
 #pad{position:absolute;bottom:0;left:0;right:0;height:45px;padding:0 13px;display:flex;gap:10px;align-items:center;touch-action:none;cursor:ew-resize;color:#c4dfca;background:#0b241bc9;border-top:1px solid #8fb59b54}#pad:focus-visible{outline-offset:-3px}
@@ -16,3 +16,5 @@ dialog{width:min(340px,92vw);border:1px solid var(--line);border-radius:16px;bac
 #intro{position:absolute;top:17%;left:9px;right:9px;display:grid;justify-items:center;gap:7px;color:#f5f5df;text-shadow:0 2px 5px #0c211c}
 #intro strong{font:600 clamp(14px,4.5vw,19px) Georgia,serif}
 #start{background:#285744;border-color:#9bd5ab;color:#fff;min-height:37px;padding:6px 16px}
+
+#endControls{display:flex;justify-content:center;gap:8px;margin-top:5px}#endControls button{font-size:.82rem;min-height:32px;margin:0}#next{background:#d7efbc;color:#172d21}#gardenNumber{color:#d5edba}
