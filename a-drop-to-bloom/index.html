@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Catch raindrops and grow a flower in a secret garden. A free browser game from PLAY ROOM."><link rel="canonical" href="https://stopit-game.com/a-drop-to-bloom/"><title>A DROP TO BLOOM · PLAY ROOM</title><link rel="stylesheet" href="style.css?v=5"></head>
+<body><main>
+<header><a href="/games/" aria-label="PLAY ROOM">⌂</a><h1>A DROP TO BLOOM</h1><button id="settings" aria-label="Settings">⚙</button></header>
+<div class="progress" id="progress"><span id="stage" role="status"></span><progress id="meter" aria-label="Growth"></progress><span id="amount"></span></div>
+<div id="field">
+<canvas id="garden" aria-hidden="true"></canvas>
+<div id="intro"><strong id="introTitle"></strong><button id="start"></button></div>
+<div id="finish" hidden role="status"><strong>RAINBLOOM!</strong><span id="finishText"></span></div>
+<div id="pad" role="slider" tabindex="0" aria-label="Glass vessel position" aria-describedby="hint" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span aria-hidden="true">‹</span><span id="track"><i></i></span><span aria-hidden="true">›</span></div>
+</div>
+<p id="hint"></p><button id="again" hidden></button>
+</main>
+<dialog id="prefs"><h2 id="prefsTitle"></h2><button id="language"></button><button id="sound" aria-pressed="false"></button><button id="close"></button><nav><a id="about" href="https://stopit-game.com/about.html"></a> · <a id="privacy" href="https://stopit-game.com/privacy.html"></a> · <a id="contact" href="https://stopit-game.com/contact.html"></a></nav></dialog>
+<script src="engine.js?v=4"></script><script src="art.js?v=4"></script><script src="sound.js"></script><script src="app.js?v=5"></script></body></html>
