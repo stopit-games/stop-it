@@ -21,11 +21,8 @@ function labels(){
  $('introTitle').textContent=[
   t('Catch the rain. Grow a flower.','雨粒を集めて、花を咲かせよう。'),
   t('Follow the drops as they drift.','風に流れる雨粒を追いかけよう。'),
-  t('Follow the changing rhythm of the rain.','雨粒が落ちるリズムの変化を追おう。')
+  t('Catch the rain. Look for golden drops, too.','雨を集めよう。金色の雨粒も探してみよう。')
  ][gardenIndex];
- $('finishText').textContent=gardenIndex===gardens.length-1?
-  t('All three gardens are in bloom.','3つの庭に花が咲きました。'):
-  t('A flower is in bloom.','この庭に花が咲きました。');
  $('next').textContent=t('Next garden','次の庭へ');
  $('again').textContent=gardenIndex===gardens.length-1?t('From the first garden','最初の庭から'):t('Play this garden again','この庭をもう一度');
  $('start').textContent=t('Start','はじめる');
@@ -39,12 +36,19 @@ function labels(){
 function renderHud(){
  if(shown===state.caught)return;
  shown=state.caught;
+ $('gold').hidden=!state.garden.goldPairs||!playing||shown===state.garden.goal;
+ $('gold').textContent=t('Golden drops ','金の雨粒 ')+state.gold+' / '+goldGoal;
  $('stage').textContent=t(['Sprout','Leaves','Bud','Bloom'][growth(state)],['芽','葉','つぼみ','開花'][growth(state)]);
  $('meter').max=state.garden.goal;$('meter').value=shown;$('amount').textContent=Math.round(shown*100/state.garden.goal)+'%';
 }
 function renderFinish(){
  const reveal=state.caught===state.garden.goal&&(reducedMotion.matches||endingFrame(state.sun,endingMode).ready);
- if(reveal&&$('finish').hidden)effects.play('bloom');
+ if(reveal){
+  if($('finish').hidden)effects.play('bloom');
+  $('finishText').textContent=state.gold>=goldGoal?
+   t('The flower glows with golden light.','花が金色の光をまといました。'):
+   t('A flower is in bloom.','この庭に花が咲きました。');
+ }
  $('finish').hidden=!reveal;$('endControls').hidden=!reveal;
  $('next').hidden=gardenIndex===gardens.length-1;
 }
@@ -52,6 +56,7 @@ function start(){
  if(playing)return;
  playing=true;
  $('intro').hidden=true;
+ shown=-1;renderHud();
 }
 $('start').onclick=()=>{effects.unlock();start();pad.focus({preventScroll:true})};
 function markCatch(){
